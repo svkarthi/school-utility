@@ -1,4 +1,4 @@
-name: Build Android APK & AAB
+name: Build Android APK
 
 on:
   push:
@@ -85,30 +85,20 @@ jobs:
             fs.writeFileSync(p, head + tail);
           '
 
-      - name: Build signed release APK & Play Store AAB
+      - name: Build signed release APK
         working-directory: android
         env:
           KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: ./gradlew assembleRelease bundleRelease --no-daemon
+        run: ./gradlew assembleRelease --no-daemon
 
-      - name: Verify release signature & prepare artifacts
+      - name: Verify release signature & prepare artifact
         run: |
           APK="android/app/build/outputs/apk/release/app-release.apk"
-          AAB="android/app/build/outputs/bundle/release/app-release.aab"
           test -f "$APK"
-          test -f "$AAB"
-          CERT=$(keytool -printcert -jarfile "$AAB")
-          echo "$CERT"
-          if echo "$CERT" | grep -q "CN=Android Debug"; then
-            echo "ERROR: AAB is still signed with Android Debug key!"
-            exit 1
-          fi
           mkdir -p release-output
           cp "$APK" "release-output/school-utility-${GITHUB_REF_NAME}.apk"
-          VERSION=$(node -p 'require("./package.json").version')
-          cp "$AAB" "release-output/school-utility-v${VERSION}.aab"
           ls -lh release-output/
 
       - name: Upload APK artifact
@@ -116,12 +106,6 @@ jobs:
         with:
           name: school-utility-android-apk
           path: release-output/*.apk
-
-      - name: Upload Play Store AAB artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: school-utility-playstore-aab
-          path: release-output/*.aab
 
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
