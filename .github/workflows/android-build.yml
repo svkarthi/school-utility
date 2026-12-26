@@ -31,18 +31,6 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Verify signing secrets
-        env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASS" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASS" ]; then
-            echo "Missing signing secrets. Add ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, and ANDROID_KEY_PASSWORD in GitHub repo Secrets."
-            exit 1
-          fi
-
       - name: Install dependencies
         run: npm ci
 
@@ -54,46 +42,11 @@ jobs:
       - name: Prebuild Android project
         run: npx expo prebuild --platform android --clean --no-install
 
-      - name: Decode upload keystore & configure release signing
-        env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        run: |
-          echo "$KEYSTORE_B64" | base64 --decode > android/app/upload-keystore.jks
-          node -e '
-            const fs = require("fs");
-            const p = "android/app/build.gradle";
-            let g = fs.readFileSync(p, "utf8");
-            const releaseConfig = [
-              "        release {",
-              "            storeFile file(\"upload-keystore.jks\")",
-              "            storePassword System.getenv(\"KEYSTORE_PASS\")",
-              "            keyAlias System.getenv(\"KEY_ALIAS\")",
-              "            keyPassword System.getenv(\"KEY_PASS\")",
-              "        }",
-            ].join("\n");
-            g = g.replace(/signingConfigs\s*\{/, "signingConfigs {\n" + releaseConfig);
-            const btIdx = g.indexOf("buildTypes");
-            if (btIdx === -1) throw new Error("buildTypes block not found in build.gradle");
-            const head = g.slice(0, btIdx);
-            const tail = g.slice(btIdx).replace(
-              /(release\s*\{[\s\S]*?signingConfig\s*=?\s*)signingConfigs\.debug/,
-              "$1signingConfigs.release"
-            );
-            if (!tail.includes("signingConfigs.release")) {
-              throw new Error("Failed to switch buildTypes.release to signingConfigs.release");
-            }
-            fs.writeFileSync(p, head + tail);
-          '
-
-      - name: Build signed release APK
+      - name: Build release APK
         working-directory: android
-        env:
-          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./gradlew assembleRelease --no-daemon
 
-      - name: Verify release signature & prepare artifact
+      - name: Prepare APK artifact
         run: |
           APK="android/app/build/outputs/apk/release/app-release.apk"
           test -f "$APK"
