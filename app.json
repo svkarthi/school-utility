@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "School Utility",
+    "slug": "school-utility",
+    "scheme": "schoolutility",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.svkarthi.schoolutility"
+    },
+    "android": {
+      "package": "com.svkarthi.schoolutility",
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-font",
+      "expo-sharing",
+      "expo-status-bar"
+    ]
+  }
+}
