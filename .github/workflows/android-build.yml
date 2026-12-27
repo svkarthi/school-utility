@@ -6,12 +6,17 @@ on:
       - 'v*'
   workflow_dispatch:
 
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
 jobs:
-  android-build:
+  android-apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -37,21 +42,48 @@ jobs:
       - name: Typecheck and test
         run: |
           npm run typecheck
-          npm test
+          npm test -- --runInBand
 
       - name: Prebuild Android project
         run: npx expo prebuild --platform android --clean --no-install
 
-      - name: Build release APK
+      - name: Build Android APK (arm64-v8a)
         working-directory: android
-        run: ./gradlew assembleRelease --no-daemon
+        run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon
 
-      - name: Prepare APK artifact
+      - name: Align, sign (V1+V2+V3 debug), and verify APK artifact
         run: |
-          APK="android/app/build/outputs/apk/release/app-release.apk"
-          test -f "$APK"
+          RAW_APK="android/app/build/outputs/apk/release/app-release.apk"
+          test -f "$RAW_APK"
+
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
+          echo "Using build-tools: $BUILD_TOOLS"
+
           mkdir -p release-output
-          cp "$APK" "release-output/school-utility-${GITHUB_REF_NAME}.apk"
+          VERSION=$(node -p 'require("./package.json").version')
+          OUT="release-output/school-utility-v${VERSION}-debug-signed.apk"
+          ALIGNED="/tmp/aligned.apk"
+          "$BUILD_TOOLS/zipalign" -f -p 4 "$RAW_APK" "$ALIGNED"
+
+          DEBUG_KS="android/app/debug.keystore"
+          if [ ! -f "$DEBUG_KS" ]; then
+            keytool -genkeypair -v -storetype PKCS12 -keystore "$DEBUG_KS" \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass android -keypass android -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks "$DEBUG_KS" \
+            --ks-key-alias androiddebugkey \
+            --ks-pass pass:android \
+            --key-pass pass:android \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out "$OUT" \
+            "$ALIGNED"
+
+          echo "Verifying APK integrity and signature..."
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$OUT"
           ls -lh release-output/
 
       - name: Upload APK artifact
@@ -59,6 +91,7 @@ jobs:
         with:
           name: school-utility-android-apk
           path: release-output/*.apk
+          retention-days: 30
 
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
