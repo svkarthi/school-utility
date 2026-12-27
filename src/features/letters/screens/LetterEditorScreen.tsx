@@ -26,7 +26,6 @@ import type { LetterDraft, LetterType } from '../types';
 import {
   A4_ASPECT_RATIO,
   addDaysIso,
-  ALTERNATE_SNACK_SUGGESTIONS,
   buildDefaultDraft,
   countInclusiveDays,
   formatLongDate,
@@ -419,16 +418,6 @@ export default function LetterEditorScreen() {
                 onChangeText={(v) => setField('alternateSnack', v)}
                 placeholder="e.g. Idli / Fresh Fruits"
               />
-              <View style={styles.chipsWrap}>
-                {ALTERNATE_SNACK_SUGGESTIONS.map((item) => (
-                  <Chip
-                    key={item}
-                    label={item}
-                    active={draft.alternateSnack === item}
-                    onPress={() => setField('alternateSnack', item)}
-                  />
-                ))}
-              </View>
               <Field
                 label="Reason"
                 value={draft.snackReason}

@@ -21,15 +21,6 @@ export const SNACK_REASON_PRESETS = [
   'unavailability of the scheduled item at home',
 ] as const;
 
-export const ALTERNATE_SNACK_SUGGESTIONS = [
-  'Idli',
-  'Fresh Fruits (Apple / Banana)',
-  'Vegetable Sandwich',
-  'Upma',
-  'Boiled Corn',
-  'Plain Biscuit & Milk',
-] as const;
-
 export function toIsoDate(date = new Date()): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
