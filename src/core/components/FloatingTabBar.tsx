@@ -34,6 +34,12 @@ export function FloatingTabBar({ activeTab, onSelect }: FloatingTabBarProps) {
   const bottomOffset = Math.max(insets.bottom, 12);
   const translateY = anim.interpolate({ inputRange: [0, 1], outputRange: [96, 0] });
 
+  const tabAccent = (key: FloatingTabKey) => {
+    if (key === 'Letters') return { fg: colors.accentViolet, bg: colors.accentVioletBg };
+    if (key === 'Settings') return { fg: colors.accentPink, bg: colors.accentPinkBg };
+    return { fg: colors.primary, bg: colors.primaryBg };
+  };
+
   return (
     <Animated.View
       pointerEvents={visible ? 'box-none' : 'none'}
@@ -43,17 +49,17 @@ export function FloatingTabBar({ activeTab, onSelect }: FloatingTabBarProps) {
         style={[
           styles.pill,
           {
-            backgroundColor: isDark ? '#1B1829' : '#FFFFFF',
+            backgroundColor: isDark ? '#1A2140' : '#FFFFFF',
             borderColor: colors.border,
-            shadowColor: '#000000',
+            shadowColor: colors.primary,
           },
         ]}
       >
         {TABS.map((tab) => {
           const active = tab.key === activeTab;
-          const activeColor = isDark ? '#FFFFFF' : colors.primary;
-          const inactiveColor = isDark ? '#9E96BA' : '#6B6382';
-          const activeBg = isDark ? '#302752' : colors.primaryBg;
+          const accent = tabAccent(tab.key);
+          const activeColor = isDark ? '#FFFFFF' : accent.fg;
+          const inactiveColor = isDark ? '#9FB0DC' : '#64748B';
 
           return (
             <Pressable
@@ -70,7 +76,7 @@ export function FloatingTabBar({ activeTab, onSelect }: FloatingTabBarProps) {
               }}
               style={({ pressed }) => [
                 styles.tabItem,
-                active && { backgroundColor: activeBg },
+                active && { backgroundColor: accent.bg },
                 pressed && styles.pressed,
               ]}
             >
@@ -111,10 +117,10 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 380,
     borderRadius: radius.pill,
-    borderWidth: 1,
+    borderWidth: 1.5,
     paddingHorizontal: 6,
     paddingVertical: 5,
-    shadowOpacity: 0.16,
+    shadowOpacity: 0.18,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 8 },
     elevation: 10,
@@ -123,7 +129,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 6,
+    paddingVertical: 7,
     paddingHorizontal: 4,
     borderRadius: radius.pill,
     gap: 2,

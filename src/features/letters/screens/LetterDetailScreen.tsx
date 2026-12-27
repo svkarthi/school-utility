@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 
 import { ImageLightboxModal } from '@core/components/ImageLightboxModal';
+import { StaggerIn } from '@core/components/PlayfulAnimations';
 import { useToast } from '@core/components/ToastProvider';
 import { ZoomablePreview, type PreviewZoom } from '@core/components/ZoomablePreview';
 import { AppButton, AppText, Card, Chip, useBottomInset } from '@core/components/ui';
@@ -123,30 +124,40 @@ export default function LetterDetailScreen() {
       >
         <View style={styles.container}>
           {/* Header summary */}
-          <Card style={styles.metaCard}>
-            <View style={styles.metaTop}>
-              <Chip
-                label={isLeave ? 'Leave Letter' : 'Alternate Snack'}
-                icon={isLeave ? 'calendar-remove-outline' : 'food-apple-outline'}
-                color={isLeave ? colors.accentViolet : colors.accentOrange}
-                bg={isLeave ? colors.accentVioletBg : colors.accentOrangeBg}
-              />
-              <AppText size={12} color={colors.muted}>
-                Dated {formatLongDate(letter.letterDate)}
+          <StaggerIn index={0}>
+            <Card
+              style={[
+                styles.metaCard,
+                {
+                  borderColor: isLeave ? colors.accentVioletBorder : colors.accentOrangeBorder,
+                  borderWidth: 1.5,
+                },
+              ]}
+            >
+              <View style={styles.metaTop}>
+                <Chip
+                  label={isLeave ? 'Leave Letter' : 'Alternate Snack'}
+                  icon={isLeave ? 'calendar-remove-outline' : 'food-apple-outline'}
+                  color={isLeave ? colors.accentViolet : colors.accentOrange}
+                  bg={isLeave ? colors.accentVioletBg : colors.accentOrangeBg}
+                />
+                <AppText size={12} color={colors.muted}>
+                  Dated {formatLongDate(letter.letterDate)}
+                </AppText>
+              </View>
+              <AppText bold size={17} color={colors.text}>
+                {letter.title}
               </AppText>
-            </View>
-            <AppText bold size={17} color={colors.text}>
-              {letter.title}
-            </AppText>
-            <AppText size={12.5} color={colors.muted}>
-              For {letter.studentName || 'Student'}
-              {letter.gradeSection ? ` (${letter.gradeSection})` : ''}
-              {letter.schoolName ? ` · ${letter.schoolName}` : ''}
-            </AppText>
-          </Card>
+              <AppText size={12.5} color={colors.muted}>
+                For {letter.studentName || 'Student'}
+                {letter.gradeSection ? ` (${letter.gradeSection})` : ''}
+                {letter.schoolName ? ` · ${letter.schoolName}` : ''}
+              </AppText>
+            </Card>
+          </StaggerIn>
 
           {/* Primary Actions */}
-          <View style={styles.primaryActions}>
+          <StaggerIn index={1} style={styles.primaryActions}>
             <AppButton
               label={printing ? 'Opening...' : 'Print Letter'}
               icon="printer-outline"
@@ -166,10 +177,10 @@ export default function LetterDetailScreen() {
               }
               style={styles.actionFlex}
             />
-          </View>
+          </StaggerIn>
 
           {/* Pinch / Tap-to-Zoom A4 Preview (same component as daily-utility) */}
-          <View style={styles.previewWrap}>
+          <StaggerIn index={2} style={styles.previewWrap}>
             <ZoomablePreview
               label="Open full-screen zoomable letter preview"
               onOpen={handleOpenZoom}
@@ -177,7 +188,7 @@ export default function LetterDetailScreen() {
             >
               <LetterSheet draft={letter} width={previewWidth} />
             </ZoomablePreview>
-          </View>
+          </StaggerIn>
 
           {/* Secondary Actions */}
           <Card style={styles.secondaryCard}>

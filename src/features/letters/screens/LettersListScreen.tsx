@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 
 import { FloatingActionButton } from '@core/components/FloatingActionButton';
+import { BouncyPressable, StaggerIn } from '@core/components/PlayfulAnimations';
 import { useToast } from '@core/components/ToastProvider';
 import { AppText, Card, Chip, IconBadge, useBottomInset } from '@core/components/ui';
 import { useHideOnScroll } from '@core/navigation/ChromeVisibilityContext';
@@ -57,17 +58,41 @@ export default function LettersListScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.container}>
-          {/* 2 Colorful Quick-Create Templates */}
-          <View style={styles.section}>
-            <AppText size={11} bold color={colors.primary} style={styles.sectionLabel}>
+          {/* Colorful Feature Strip */}
+          <StaggerIn index={0}>
+            <View style={styles.funStrip}>
+              <Chip
+                label="2 templates"
+                icon="star-four-points-outline"
+                color={colors.accentPink}
+                bg={colors.accentPinkBg}
+              />
+              <Chip
+                label="Pinch to zoom"
+                icon="magnify-plus-outline"
+                color={colors.accentSky}
+                bg={colors.accentSkyBg}
+              />
+              <Chip
+                label="Easy print"
+                icon="printer-outline"
+                color={colors.success}
+                bg={colors.successBg}
+              />
+            </View>
+          </StaggerIn>
+
+          {/* 2 Colorful Bouncy Template Cards */}
+          <StaggerIn index={1} style={styles.section}>
+            <AppText size={11} bold color={colors.accentViolet} style={styles.sectionLabel}>
               PICK A LETTER
             </AppText>
             <View style={styles.templateGrid}>
-              <Pressable
+              <BouncyPressable
                 accessibilityRole="button"
                 accessibilityLabel="Create leave letter"
                 onPress={() => navigation.navigate('LetterEditor', { initialType: 'leave' })}
-                style={({ pressed }) => [styles.templateCardWrap, pressed && styles.pressed]}
+                style={styles.templateCardWrap}
               >
                 <View
                   style={[
@@ -78,28 +103,29 @@ export default function LettersListScreen() {
                     },
                   ]}
                 >
+                  <View style={[styles.cardBubble, { backgroundColor: colors.accentViolet }]} pointerEvents="none" />
                   <IconBadge
                     icon="calendar-remove-outline"
                     color={colors.accentViolet}
                     bg={colors.card}
-                    size={48}
+                    size={50}
                   />
-                  <AppText bold size={15} color={colors.accentViolet} style={styles.templateTitle}>
+                  <AppText bold size={15.5} color={colors.accentViolet} style={styles.templateTitle}>
                     1. Leave Letter
                   </AppText>
                   <AppText size={12} color={colors.muted} style={styles.templateDesc}>
                     Single or multi-day absence note with quick reasons.
                   </AppText>
                 </View>
-              </Pressable>
+              </BouncyPressable>
 
-              <Pressable
+              <BouncyPressable
                 accessibilityRole="button"
                 accessibilityLabel="Create alternate snack request letter"
                 onPress={() =>
                   navigation.navigate('LetterEditor', { initialType: 'alternate_snack' })
                 }
-                style={({ pressed }) => [styles.templateCardWrap, pressed && styles.pressed]}
+                style={styles.templateCardWrap}
               >
                 <View
                   style={[
@@ -110,25 +136,26 @@ export default function LettersListScreen() {
                     },
                   ]}
                 >
+                  <View style={[styles.cardBubble, { backgroundColor: colors.accentOrange }]} pointerEvents="none" />
                   <IconBadge
                     icon="food-apple-outline"
                     color={colors.accentOrange}
                     bg={colors.card}
-                    size={48}
+                    size={50}
                   />
-                  <AppText bold size={15} color={colors.accentOrange} style={styles.templateTitle}>
+                  <AppText bold size={15.5} color={colors.accentOrange} style={styles.templateTitle}>
                     2. Alternate Snack
                   </AppText>
                   <AppText size={12} color={colors.muted} style={styles.templateDesc}>
                     Ask to pack a different snack for a special day.
                   </AppText>
                 </View>
-              </Pressable>
+              </BouncyPressable>
             </View>
-          </View>
+          </StaggerIn>
 
           {/* Saved letters filter */}
-          <View style={styles.section}>
+          <StaggerIn index={2} style={styles.section}>
             <View style={styles.listHeader}>
               <AppText size={11} bold color={colors.primary} style={styles.sectionLabel}>
                 SAVED LETTERS ({filtered.length})
@@ -181,7 +208,7 @@ export default function LettersListScreen() {
               </Card>
             ) : (
               <View style={styles.listGap}>
-                {filtered.map((item) => {
+                {filtered.map((item, idx) => {
                   const isLeave = item.type === 'leave';
                   const tint = isLeave ? colors.accentViolet : colors.accentOrange;
                   const tintBg = isLeave ? colors.accentVioletBg : colors.accentOrangeBg;
@@ -193,57 +220,58 @@ export default function LettersListScreen() {
                     : `${formatLongDate(item.snackDate)}${item.alternateSnack ? ` · ${item.alternateSnack}` : ''}`;
 
                   return (
-                    <Pressable
-                      key={item.id}
-                      accessibilityRole="button"
-                      onPress={() => navigation.navigate('LetterDetail', { letterId: item.id })}
-                      style={({ pressed }) => pressed && styles.pressed}
-                    >
-                      <Card style={[styles.letterCard, { borderColor: borderTint }]}>
-                        <View style={styles.letterRow}>
-                          <IconBadge
-                            icon={isLeave ? 'calendar-remove-outline' : 'food-apple-outline'}
-                            color={tint}
-                            bg={tintBg}
-                            size={46}
-                          />
-                          <View style={styles.flex}>
-                            <AppText bold size={14.5} color={colors.text} numberOfLines={1}>
-                              {item.title}
-                            </AppText>
-                            <AppText size={12} color={colors.muted} numberOfLines={1}>
-                              {item.studentName || 'Student'} · {dateMeta}
-                            </AppText>
-                          </View>
-                          <Pressable
-                            accessibilityRole="button"
-                            accessibilityLabel={`Print ${item.title}`}
-                            disabled={printingId === item.id}
-                            onPress={(e) => {
-                              e.stopPropagation();
-                              void handleQuickPrint(item);
-                            }}
-                            hitSlop={8}
-                            style={({ pressed }) => [
-                              styles.iconBtn,
-                              { backgroundColor: tintBg, borderColor: borderTint },
-                              pressed && styles.pressed,
-                            ]}
-                          >
-                            <MaterialCommunityIcons
-                              name="printer-outline"
-                              size={18}
+                    <StaggerIn key={item.id} index={Math.min(idx + 1, 5)}>
+                      <BouncyPressable
+                        accessibilityRole="button"
+                        activeScale={0.97}
+                        onPress={() => navigation.navigate('LetterDetail', { letterId: item.id })}
+                      >
+                        <Card style={[styles.letterCard, { borderColor: borderTint }]}>
+                          <View style={styles.letterRow}>
+                            <IconBadge
+                              icon={isLeave ? 'calendar-remove-outline' : 'food-apple-outline'}
                               color={tint}
+                              bg={tintBg}
+                              size={46}
                             />
-                          </Pressable>
-                        </View>
-                      </Card>
-                    </Pressable>
+                            <View style={styles.flex}>
+                              <AppText bold size={14.5} color={colors.text} numberOfLines={1}>
+                                {item.title}
+                              </AppText>
+                              <AppText size={12} color={colors.muted} numberOfLines={1}>
+                                {item.studentName || 'Student'} · {dateMeta}
+                              </AppText>
+                            </View>
+                            <Pressable
+                              accessibilityRole="button"
+                              accessibilityLabel={`Print ${item.title}`}
+                              disabled={printingId === item.id}
+                              onPress={(e) => {
+                                e.stopPropagation();
+                                void handleQuickPrint(item);
+                              }}
+                              hitSlop={8}
+                              style={({ pressed }) => [
+                                styles.iconBtn,
+                                { backgroundColor: colors.successBg, borderColor: colors.success },
+                                pressed && { opacity: 0.75 },
+                              ]}
+                            >
+                              <MaterialCommunityIcons
+                                name="printer-outline"
+                                size={18}
+                                color={colors.success}
+                              />
+                            </Pressable>
+                          </View>
+                        </Card>
+                      </BouncyPressable>
+                    </StaggerIn>
                   );
                 })}
               </View>
             )}
-          </View>
+          </StaggerIn>
         </View>
       </ScrollView>
 
@@ -265,11 +293,16 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingHorizontal: spacing.md,
     paddingTop: 14,
-    gap: spacing.lg,
+    gap: spacing.md,
   },
   flex: { flex: 1 },
+  funStrip: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
   section: { gap: spacing.sm },
-  sectionLabel: { letterSpacing: 0.9, paddingHorizontal: 2 },
+  sectionLabel: { letterSpacing: 1, paddingHorizontal: 2 },
   templateGrid: {
     flexDirection: 'row',
     gap: 12,
@@ -285,6 +318,17 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     padding: 16,
     height: '100%',
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  cardBubble: {
+    position: 'absolute',
+    width: 78,
+    height: 78,
+    borderRadius: 39,
+    opacity: 0.1,
+    right: -20,
+    top: -20,
   },
   templateTitle: { marginTop: 4 },
   templateDesc: { lineHeight: 17 },
@@ -312,5 +356,4 @@ const styles = StyleSheet.create({
     borderRadius: radius.xl,
   },
   emptyHint: { textAlign: 'center', maxWidth: 280, lineHeight: 18 },
-  pressed: { opacity: 0.82, transform: [{ scale: 0.98 }] },
 });

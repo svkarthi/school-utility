@@ -13,6 +13,12 @@ import {
 } from 'react-native';
 
 import {
+  BouncyPressable,
+  FloatingIcon,
+  SparklePulse,
+  StaggerIn,
+} from '../components/PlayfulAnimations';
+import {
   AppText,
   Card,
   Chip,
@@ -30,6 +36,8 @@ import {
   runUniversalSearch,
   SUB_APPS,
 } from '../../features/registry';
+
+const RAINBOW_DOTS = ['#F43F5E', '#FB923C', '#FDE047', '#34D399', '#38BDF8', '#C084FC'];
 
 function formatToolStatus(unit: SubAppPlugin['itemUnit'], count: number) {
   if (!unit) return count === 0 ? 'Ready to start!' : `${count}`;
@@ -79,68 +87,88 @@ export default function HomeScreen() {
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.container}>
-        {/* Cheerful Hero Banner */}
+        {/* Cheerful Animated Hero Banner */}
         {!isSearching ? (
-          <View
-            style={[
-              styles.heroBanner,
-              {
-                backgroundColor: colors.heroBg,
-                borderColor: colors.heroSurface,
-              },
-            ]}
-          >
-            <View style={styles.heroBubbleLg} pointerEvents="none" />
-            <View style={styles.heroBubbleSm} pointerEvents="none" />
-            <View style={styles.heroRow}>
-              <View style={styles.flex}>
-                <View style={styles.heroPill}>
-                  <MaterialCommunityIcons name="star-four-points" size={13} color={colors.heroAccent} />
-                  <AppText size={11} bold color={colors.heroAccent}>
-                    SCHOOL HELPER
+          <StaggerIn index={0}>
+            <View
+              style={[
+                styles.heroBanner,
+                {
+                  backgroundColor: colors.heroBg,
+                  borderColor: colors.heroSurface,
+                },
+              ]}
+            >
+              <View style={styles.heroBubbleLg} pointerEvents="none" />
+              <View style={styles.heroBubblePink} pointerEvents="none" />
+              <View style={styles.heroBubbleYellow} pointerEvents="none" />
+              <View style={styles.heroRow}>
+                <View style={styles.flex}>
+                  <View style={styles.heroPill}>
+                    <SparklePulse>
+                      <MaterialCommunityIcons
+                        name="star-four-points"
+                        size={14}
+                        color={colors.heroAccent}
+                      />
+                    </SparklePulse>
+                    <AppText size={11} bold color={colors.heroAccent}>
+                      SCHOOL HELPER
+                    </AppText>
+                  </View>
+                  <AppText bold size={22} color={colors.heroText} style={styles.heroTitle}>
+                    {studentName ? `Hi, ${studentName}!` : 'Ready for school!'}
+                  </AppText>
+                  <AppText size={13} color={colors.heroMuted} style={styles.heroSubtitle}>
+                    Make neat leave notes & snack requests, zoom in, and print in a tap.
                   </AppText>
                 </View>
-                <AppText bold size={21} color={colors.heroText} style={styles.heroTitle}>
-                  {studentName ? `Hi, ${studentName}!` : 'Ready for school!'}
-                </AppText>
-                <AppText size={13} color={colors.heroMuted} style={styles.heroSubtitle}>
-                  Make neat leave notes & snack requests, zoom in, and print in a tap.
-                </AppText>
+                <FloatingIcon
+                  style={[styles.heroIconWrap, { backgroundColor: colors.heroSurface }]}
+                >
+                  <MaterialCommunityIcons name="school-outline" size={34} color={colors.heroAccent} />
+                </FloatingIcon>
               </View>
-              <View style={[styles.heroIconWrap, { backgroundColor: colors.heroSurface }]}>
-                <MaterialCommunityIcons name="school-outline" size={34} color={colors.heroAccent} />
+
+              {/* Playful Rainbow Strip */}
+              <View style={styles.rainbowStrip}>
+                {RAINBOW_DOTS.map((color) => (
+                  <View key={color} style={[styles.rainbowSeg, { backgroundColor: color }]} />
+                ))}
               </View>
             </View>
-          </View>
+          </StaggerIn>
         ) : null}
 
         {/* Universal Search */}
-        <View
-          style={[
-            styles.searchBar,
-            { backgroundColor: colors.card, borderColor: colors.border },
-          ]}
-        >
-          <MaterialCommunityIcons name="magnify" size={20} color={colors.primary} />
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Search letters, student, snack..."
-            placeholderTextColor={colors.muted}
-            style={[styles.searchInput, { color: colors.text }]}
-            returnKeyType="search"
-          />
-          {isSearching ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Clear search"
-              onPress={() => setQuery('')}
-              hitSlop={8}
-            >
-              <MaterialCommunityIcons name="close-circle" size={18} color={colors.muted} />
-            </Pressable>
-          ) : null}
-        </View>
+        <StaggerIn index={1}>
+          <View
+            style={[
+              styles.searchBar,
+              { backgroundColor: colors.card, borderColor: colors.accentSkyBg },
+            ]}
+          >
+            <MaterialCommunityIcons name="magnify" size={20} color={colors.accentSky} />
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder="Search letters, student, snack..."
+              placeholderTextColor={colors.muted}
+              style={[styles.searchInput, { color: colors.text }]}
+              returnKeyType="search"
+            />
+            {isSearching ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Clear search"
+                onPress={() => setQuery('')}
+                hitSlop={8}
+              >
+                <MaterialCommunityIcons name="close-circle" size={18} color={colors.muted} />
+              </Pressable>
+            ) : null}
+          </View>
+        </StaggerIn>
 
         {isSearching ? (
           <View style={styles.sectionBlock}>
@@ -148,9 +176,9 @@ export default function HomeScreen() {
               RESULTS ({searchHits.length})
             </AppText>
             {searchHits.length === 0 ? (
-              <Card style={styles.emptyCard}>
-                <MaterialCommunityIcons name="magnify-close" size={28} color={colors.muted} />
-                <AppText semibold size={14} color={colors.text}>
+              <Card style={[styles.emptyCard, { backgroundColor: colors.accentPinkBg, borderColor: 'transparent' }]}>
+                <MaterialCommunityIcons name="magnify-close" size={28} color={colors.accentPink} />
+                <AppText bold size={14} color={colors.text}>
                   No matches for “{query.trim()}”
                 </AppText>
               </Card>
@@ -161,9 +189,10 @@ export default function HomeScreen() {
                     {idx > 0 ? (
                       <View style={[styles.divider, { backgroundColor: colors.border }]} />
                     ) : null}
-                    <Pressable
+                    <BouncyPressable
+                      activeScale={0.97}
                       onPress={() => navigateTarget(hit.target)}
-                      style={({ pressed }) => [styles.activityRow, pressed && styles.pressed]}
+                      style={styles.activityRow}
                     >
                       <IconBadge
                         icon={hit.icon}
@@ -184,7 +213,7 @@ export default function HomeScreen() {
                         color={hit.tint}
                         bg={isDark ? hit.darkTintBg : hit.tintBg}
                       />
-                    </Pressable>
+                    </BouncyPressable>
                   </View>
                 ))}
               </Card>
@@ -192,10 +221,10 @@ export default function HomeScreen() {
           </View>
         ) : (
           <>
-            {/* Quick Create — bright, playful tiles */}
+            {/* Quick Create — vibrant bouncy tiles */}
             {quickActions.length > 0 ? (
-              <View style={styles.sectionBlock}>
-                <AppText size={11} bold color={colors.primary} style={styles.sectionLabel}>
+              <StaggerIn index={2} style={styles.sectionBlock}>
+                <AppText size={11} bold color={colors.accentPink} style={styles.sectionLabel}>
                   QUICK CREATE
                 </AppText>
                 <View style={styles.quickRow}>
@@ -205,7 +234,7 @@ export default function HomeScreen() {
                     const border = isSnack ? colors.accentOrangeBorder : colors.accentVioletBorder;
                     const fg = isSnack ? colors.accentOrange : colors.accentViolet;
                     return (
-                      <Pressable
+                      <BouncyPressable
                         key={action.id}
                         accessibilityRole="button"
                         onPress={() => {
@@ -214,7 +243,7 @@ export default function HomeScreen() {
                           }
                           navigateTarget(action.target);
                         }}
-                        style={({ pressed }) => [styles.quickWrap, pressed && styles.pressed]}
+                        style={styles.quickWrap}
                       >
                         <View
                           style={[
@@ -222,26 +251,27 @@ export default function HomeScreen() {
                             { backgroundColor: bg, borderColor: border },
                           ]}
                         >
+                          <View style={[styles.quickBubble, { backgroundColor: fg }]} pointerEvents="none" />
                           <View style={[styles.quickIconCircle, { backgroundColor: colors.card }]}>
-                            <MaterialCommunityIcons name={action.icon} size={24} color={fg} />
+                            <MaterialCommunityIcons name={action.icon} size={25} color={fg} />
                           </View>
-                          <AppText bold size={14.5} color={fg} numberOfLines={1}>
+                          <AppText bold size={15} color={fg} numberOfLines={1}>
                             {action.label}
                           </AppText>
                           <AppText size={11.5} medium color={colors.muted} numberOfLines={1}>
                             {isSnack ? 'Snack change note' : 'Absent day note'}
                           </AppText>
                         </View>
-                      </Pressable>
+                      </BouncyPressable>
                     );
                   })}
                 </View>
-              </View>
+              </StaggerIn>
             ) : null}
 
             {/* Sub-App Launcher */}
-            <View style={styles.sectionBlock}>
-              <AppText size={11} bold color={colors.primary} style={styles.sectionLabel}>
+            <StaggerIn index={3} style={styles.sectionBlock}>
+              <AppText size={11} bold color={colors.accentSky} style={styles.sectionLabel}>
                 SUB-APPS
               </AppText>
               <View style={styles.subAppGrid}>
@@ -250,18 +280,26 @@ export default function HomeScreen() {
                   const count = app.getCount?.(rootState) ?? 0;
 
                   return (
-                    <Pressable
+                    <BouncyPressable
                       key={app.id}
                       accessibilityRole="button"
+                      activeScale={0.96}
                       onPress={() => {
                         if (Platform.OS !== 'web') {
                           void Haptics.selectionAsync();
                         }
                         if (app.route) navigation.navigate(app.route);
                       }}
-                      style={({ pressed }) => [styles.subAppCardWrap, pressed && styles.pressed]}
                     >
-                      <Card style={[styles.subAppCard, { borderColor: colors.accentVioletBorder }]}>
+                      <Card
+                        style={[
+                          styles.subAppCard,
+                          {
+                            backgroundColor: colors.accentSkyBg,
+                            borderColor: isDark ? '#0369A1' : '#BAE6FD',
+                          },
+                        ]}
+                      >
                         <IconBadge icon={app.icon} color={app.tint} bg={tileBg} size={52} />
                         <View style={styles.flex}>
                           <AppText bold size={16} color={colors.text}>
@@ -270,37 +308,38 @@ export default function HomeScreen() {
                           <AppText size={12.5} color={colors.muted} numberOfLines={2}>
                             {app.description}
                           </AppText>
-                          <View style={[styles.countPill, { backgroundColor: colors.accentSkyBg }]}>
+                          <View style={[styles.countPill, { backgroundColor: colors.card }]}>
                             <AppText size={11} bold color={colors.accentSky}>
                               {formatToolStatus(app.itemUnit, count)}
                             </AppText>
                           </View>
                         </View>
-                        <View style={[styles.arrowCircle, { backgroundColor: colors.primaryBg }]}>
-                          <MaterialCommunityIcons name="chevron-right" size={20} color={colors.primary} />
+                        <View style={[styles.arrowCircle, { backgroundColor: colors.card }]}>
+                          <MaterialCommunityIcons name="chevron-right" size={20} color={colors.accentSky} />
                         </View>
                       </Card>
-                    </Pressable>
+                    </BouncyPressable>
                   );
                 })}
               </View>
-            </View>
+            </StaggerIn>
 
             {/* Recent Activity */}
-            <View style={styles.sectionBlock}>
-              <AppText size={11} bold color={colors.primary} style={styles.sectionLabel}>
+            <StaggerIn index={4} style={styles.sectionBlock}>
+              <AppText size={11} bold color={colors.success} style={styles.sectionLabel}>
                 RECENT
               </AppText>
               {recentActivity.length > 0 ? (
-                <Card style={styles.listCard}>
+                <Card style={[styles.listCard, { borderColor: colors.successBg }]}>
                   {recentActivity.map((item, idx) => (
                     <View key={item.id}>
                       {idx > 0 ? (
                         <View style={[styles.divider, { backgroundColor: colors.border }]} />
                       ) : null}
-                      <Pressable
+                      <BouncyPressable
+                        activeScale={0.97}
                         onPress={() => navigateTarget(item.target)}
-                        style={({ pressed }) => [styles.activityRow, pressed && styles.pressed]}
+                        style={styles.activityRow}
                       >
                         <IconBadge
                           icon={item.icon}
@@ -317,20 +356,27 @@ export default function HomeScreen() {
                           </AppText>
                         </View>
                         <MaterialCommunityIcons name="chevron-right" size={18} color={colors.muted} />
-                      </Pressable>
+                      </BouncyPressable>
                     </View>
                   ))}
                 </Card>
               ) : (
-                <Card style={[styles.emptyRecent, { backgroundColor: colors.accentYellowBg, borderColor: 'transparent' }]}>
-                  <IconBadge
-                    icon="star-four-points-outline"
-                    color={colors.accentYellow}
-                    bg={colors.card}
-                    size={42}
-                  />
+                <Card
+                  style={[
+                    styles.emptyRecent,
+                    { backgroundColor: colors.accentYellowBg, borderColor: isDark ? '#713F12' : '#FEF08A' },
+                  ]}
+                >
+                  <SparklePulse>
+                    <IconBadge
+                      icon="star-four-points-outline"
+                      color={colors.accentYellow}
+                      bg={colors.card}
+                      size={44}
+                    />
+                  </SparklePulse>
                   <View style={styles.flex}>
-                    <AppText bold size={14} color={colors.text}>
+                    <AppText bold size={14.5} color={colors.text}>
                       No letters yet!
                     </AppText>
                     <AppText size={12.5} color={colors.muted}>
@@ -339,7 +385,7 @@ export default function HomeScreen() {
                   </View>
                 </Card>
               )}
-            </View>
+            </StaggerIn>
           </>
         )}
       </View>
@@ -361,27 +407,37 @@ const styles = StyleSheet.create({
   heroBanner: {
     borderRadius: radius.xl,
     padding: 18,
+    paddingBottom: 14,
     borderWidth: 1,
     overflow: 'hidden',
     position: 'relative',
   },
   heroBubbleLg: {
     position: 'absolute',
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-    right: -28,
-    top: -32,
+    width: 130,
+    height: 130,
+    borderRadius: 65,
+    backgroundColor: 'rgba(56, 189, 248, 0.2)',
+    right: -30,
+    top: -36,
   },
-  heroBubbleSm: {
+  heroBubblePink: {
     position: 'absolute',
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: 'rgba(253, 224, 71, 0.14)',
-    left: -18,
-    bottom: -24,
+    width: 78,
+    height: 78,
+    borderRadius: 39,
+    backgroundColor: 'rgba(244, 114, 182, 0.22)',
+    left: -24,
+    bottom: -18,
+  },
+  heroBubbleYellow: {
+    position: 'absolute',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(253, 224, 71, 0.22)',
+    right: 84,
+    bottom: 6,
   },
   heroRow: {
     flexDirection: 'row',
@@ -393,7 +449,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 5,
     alignSelf: 'flex-start',
-    backgroundColor: 'rgba(255, 255, 255, 0.16)',
+    backgroundColor: 'rgba(255, 255, 255, 0.18)',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: radius.pill,
@@ -401,18 +457,29 @@ const styles = StyleSheet.create({
   heroTitle: { marginTop: 8 },
   heroSubtitle: { marginTop: 4, lineHeight: 18 },
   heroIconWrap: {
-    width: 64,
-    height: 64,
-    borderRadius: 20,
+    width: 66,
+    height: 66,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  rainbowStrip: {
+    flexDirection: 'row',
+    gap: 5,
+    marginTop: 14,
+  },
+  rainbowSeg: {
+    flex: 1,
+    height: 5,
+    borderRadius: radius.pill,
+    opacity: 0.9,
   },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 9,
     minHeight: 48,
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderRadius: radius.lg,
     paddingHorizontal: 14,
   },
@@ -422,7 +489,7 @@ const styles = StyleSheet.create({
     paddingVertical: Platform.OS === 'ios' ? 10 : 6,
   },
   sectionBlock: { gap: spacing.sm },
-  sectionLabel: { letterSpacing: 0.9, paddingHorizontal: 2 },
+  sectionLabel: { letterSpacing: 1, paddingHorizontal: 2 },
   quickRow: {
     flexDirection: 'row',
     gap: 12,
@@ -436,17 +503,27 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 6,
     alignItems: 'flex-start',
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  quickBubble: {
+    position: 'absolute',
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    opacity: 0.1,
+    right: -18,
+    top: -18,
   },
   quickIconCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 15,
+    width: 46,
+    height: 46,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 4,
   },
   subAppGrid: { gap: spacing.sm },
-  subAppCardWrap: { width: '100%' },
   subAppCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -472,6 +549,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     paddingHorizontal: 14,
     borderRadius: radius.xl,
+    borderWidth: 1.5,
   },
   divider: {
     height: StyleSheet.hairlineWidth,
@@ -496,6 +574,6 @@ const styles = StyleSheet.create({
     paddingVertical: 15,
     paddingHorizontal: 15,
     borderRadius: radius.xl,
+    borderWidth: 1.5,
   },
-  pressed: { opacity: 0.82, transform: [{ scale: 0.98 }] },
 });
