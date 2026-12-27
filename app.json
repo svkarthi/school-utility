@@ -3,7 +3,7 @@
     "name": "School Utility",
     "slug": "school-utility",
     "scheme": "schoolutility",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "splash": {
