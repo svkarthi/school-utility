@@ -84,12 +84,12 @@ export default function SettingsScreen() {
           </AppText>
 
           {[
-            { label: 'Student Name', value: studentName, set: setStudentName, placeholder: 'e.g. Aarav Kumar' },
-            { label: 'Class / Section', value: gradeSection, set: setGradeSection, placeholder: 'e.g. Grade 2 - B' },
-            { label: 'School Name', value: schoolName, set: setSchoolName, placeholder: 'e.g. Greenfield Public School' },
+            { label: 'Student Name', value: studentName, set: setStudentName, placeholder: 'Enter student name' },
+            { label: 'Class / Section', value: gradeSection, set: setGradeSection, placeholder: 'Enter class / section' },
+            { label: 'School Name', value: schoolName, set: setSchoolName, placeholder: 'Enter school name' },
             { label: 'Recipient (To)', value: recipientName, set: setRecipientName, placeholder: 'The Class Teacher' },
-            { label: 'Parent / Guardian Name', value: parentName, set: setParentName, placeholder: 'e.g. Karthik V' },
-            { label: 'Parent Phone (optional)', value: parentPhone, set: setParentPhone, placeholder: '+91 ...' },
+            { label: 'Parent / Guardian Name', value: parentName, set: setParentName, placeholder: 'Enter parent / guardian name' },
+            { label: 'Parent Phone (optional)', value: parentPhone, set: setParentPhone, placeholder: 'Enter phone number' },
           ].map((field) => (
             <View key={field.label} style={styles.field}>
               <AppText size={12} semibold color={colors.muted}>

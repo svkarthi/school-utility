@@ -280,7 +280,7 @@ export default function LetterEditorScreen() {
               label="Student Name *"
               value={draft.studentName}
               onChangeText={(v) => setField('studentName', v)}
-              placeholder="e.g. Aarav Kumar"
+              placeholder="Enter student name"
             />
             <View style={styles.row2}>
               <View style={styles.flex}>
@@ -288,7 +288,7 @@ export default function LetterEditorScreen() {
                   label="Class / Section"
                   value={draft.gradeSection}
                   onChangeText={(v) => setField('gradeSection', v)}
-                  placeholder="e.g. Grade 2 - B"
+                  placeholder="Enter class / section"
                 />
               </View>
               <View style={styles.flex}>
@@ -304,7 +304,7 @@ export default function LetterEditorScreen() {
               label="School Name *"
               value={draft.schoolName}
               onChangeText={(v) => setField('schoolName', v)}
-              placeholder="e.g. Greenfield Public School"
+              placeholder="Enter school name"
             />
             <Field
               label="Recipient (To)"
@@ -368,7 +368,7 @@ export default function LetterEditorScreen() {
                 label="Reason for Leave"
                 value={draft.leaveReason}
                 onChangeText={(v) => setField('leaveReason', v)}
-                placeholder="e.g. fever and cold"
+                placeholder="Enter reason"
               />
               <View style={styles.chipsWrap}>
                 {LEAVE_REASON_PRESETS.map((preset) => (
@@ -413,19 +413,19 @@ export default function LetterEditorScreen() {
                 label="Regular Scheduled Snack (optional)"
                 value={draft.regularSnack}
                 onChangeText={(v) => setField('regularSnack', v)}
-                placeholder="e.g. Chana / Sprouts"
+                placeholder="Enter regular snack"
               />
               <Field
                 label="Alternate Snack to Send *"
                 value={draft.alternateSnack}
                 onChangeText={(v) => setField('alternateSnack', v)}
-                placeholder="e.g. Idli / Fresh Fruits"
+                placeholder="Enter alternate snack"
               />
               <Field
                 label="Reason"
                 value={draft.snackReason}
                 onChangeText={(v) => setField('snackReason', v)}
-                placeholder="e.g. a mild cold and cough"
+                placeholder="Enter reason"
               />
               <View style={styles.chipsWrap}>
                 {SNACK_REASON_PRESETS.map((preset) => (
@@ -451,7 +451,7 @@ export default function LetterEditorScreen() {
                   label="Parent / Guardian Name *"
                   value={draft.parentName}
                   onChangeText={(v) => setField('parentName', v)}
-                  placeholder="e.g. Karthik V"
+                  placeholder="Enter parent / guardian name"
                 />
               </View>
               <View style={styles.flex}>
@@ -459,7 +459,7 @@ export default function LetterEditorScreen() {
                   label="Phone (optional)"
                   value={draft.parentPhone}
                   onChangeText={(v) => setField('parentPhone', v)}
-                  placeholder="+91 ..."
+                  placeholder="Enter phone number"
                   keyboardType="phone-pad"
                 />
               </View>
