@@ -148,7 +148,7 @@ export function composeLetter(draft: LetterDraft): ComposedLetter {
 
     const paragraphs = [
       `I am writing to inform you that my child, ${student}, studying in ${grade}, will not be able to attend school ${rangePhrase} due to ${reason}.`,
-      `I kindly request you to grant ${isSingleDay ? 'one day of leave' : `${days} days of leave`} for the mentioned ${isSingleDay ? 'day' : 'period'}. We will ensure that any classwork or homework missed during this time is completed promptly upon return.`,
+      `I kindly request you to grant ${isSingleDay ? 'one day of leave' : `${days} days of leave`} for the mentioned ${isSingleDay ? 'day' : 'period'}.`,
     ];
 
     if (draft.additionalNote.trim()) {
