@@ -46,9 +46,9 @@ export const lettersPlugin: SubAppPlugin = {
           ? `Leave · ${formatLongDate(item.leaveStartDate)}`
           : `Snack · ${formatLongDate(item.snackDate)}`,
         icon: isLeave ? 'calendar-remove-outline' : 'food-apple-outline',
-        tint: isLeave ? '#7C3AED' : '#059669',
-        tintBg: isLeave ? '#F3E8FF' : '#DCFCE7',
-        darkTintBg: isLeave ? '#2E1065' : '#064E3B',
+        tint: isLeave ? '#7C3AED' : '#EA580C',
+        tintBg: isLeave ? '#F3E8FF' : '#FFEDD5',
+        darkTintBg: isLeave ? '#2E1065' : '#431D09',
         timestamp: item.updatedAt,
         target: {
           route: 'Letters',

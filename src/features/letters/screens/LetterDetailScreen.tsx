@@ -128,16 +128,8 @@ export default function LetterDetailScreen() {
               <Chip
                 label={isLeave ? 'Leave Letter' : 'Alternate Snack'}
                 icon={isLeave ? 'calendar-remove-outline' : 'food-apple-outline'}
-                color={isLeave ? '#7C3AED' : '#059669'}
-                bg={
-                  isLeave
-                    ? isDark
-                      ? '#2E1065'
-                      : '#F3E8FF'
-                    : isDark
-                      ? '#064E3B'
-                      : '#DCFCE7'
-                }
+                color={isLeave ? colors.accentViolet : colors.accentOrange}
+                bg={isLeave ? colors.accentVioletBg : colors.accentOrangeBg}
               />
               <AppText size={12} color={colors.muted}>
                 Dated {formatLongDate(letter.letterDate)}

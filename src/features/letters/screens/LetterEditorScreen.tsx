@@ -257,7 +257,10 @@ export default function LetterEditorScreen() {
                   onPress={() => handleTypeChange(opt.id)}
                   style={[
                     styles.segItem,
-                    active && { backgroundColor: colors.primary },
+                    active && {
+                      backgroundColor:
+                        opt.id === 'leave' ? colors.accentViolet : colors.accentOrange,
+                    },
                   ]}
                 >
                   <AppText size={13} bold color={active ? '#FFFFFF' : colors.text}>
